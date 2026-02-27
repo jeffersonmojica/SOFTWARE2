@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinSecure – Transacciones Financieras</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --azul:         #2563EB;
+      --azul-dark:    #1E40AF;
+      --azul-light:   #DBEAFE;
+      --verde:        #059669;
+      --verde-light:  #D1FAE5;
+      --rojo:         #DC2626;
+      --rojo-light:   #FEE2E2;
+      --naranja:      #D97706;
+      --naranja-light:#FEF3C7;
+      --purpura:      #7C3AED;
+      --purpura-light:#EDE9FE;
+      --gris-bg:      #F1F5F9;
+      --gris-card:    #FFFFFF;
+      --borde:        #E2E8F0;
+      --texto:        #1E293B;
+      --texto-sub:    #64748B;
+      --sombra:       0 4px 24px rgba(0,0,0,0.08);
+      --radio:        14px;
+    }
+    body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--gris-bg); color:var(--texto); min-height:100vh; }
+
+    /* ── Navbar ── */
+    .navbar {
+      background: linear-gradient(135deg,#1E40AF 0%,#2563EB 55%,#7C3AED 100%);
+      height:64px; padding:0 2rem;
+      display:flex; align-items:center; justify-content:space-between;
+      box-shadow:0 2px 20px rgba(37,99,235,.35);
+      position:sticky; top:0; z-index:100;
+    }
+    .nav-brand { color:#fff; font-size:1.3rem; font-weight:800; display:flex; align-items:center; gap:10px; letter-spacing:-.5px; }
+    .nav-brand span { font-size:1.6rem; }
+    .nav-right { display:flex; align-items:center; gap:12px; }
+    .badge-user { background:rgba(255,255,255,.18); color:#fff; border-radius:20px; padding:6px 14px; font-size:.85rem; font-weight:500; }
+    .btn-nav { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.3); padding:7px 16px; border-radius:8px; cursor:pointer; font-size:.85rem; transition:.2s; }
+    .btn-nav:hover { background:rgba(255,255,255,.28); }
+
+    /* ── Auth ── */
+    .auth-wrap { min-height:calc(100vh - 64px); display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#EFF6FF 0%,#F5F3FF 100%); padding:2rem; }
+    .auth-card { background:#fff; border-radius:22px; box-shadow:0 24px 64px rgba(37,99,235,.14); padding:2.5rem; width:100%; max-width:440px; }
+    .auth-logo { width:70px; height:70px; border-radius:18px; background:linear-gradient(135deg,#2563EB,#7C3AED); display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 1rem; }
+    .auth-title { text-align:center; font-size:1.6rem; font-weight:800; margin-bottom:4px; }
+    .auth-sub   { text-align:center; color:var(--texto-sub); font-size:.9rem; margin-bottom:1.5rem; }
+    .tabs { display:flex; background:var(--gris-bg); border-radius:10px; padding:4px; margin-bottom:1.5rem; }
+    .tab { flex:1; padding:9px; text-align:center; border-radius:7px; cursor:pointer; font-size:.9rem; font-weight:500; color:var(--texto-sub); transition:.2s; }
+    .tab.active { background:#fff; color:var(--azul); box-shadow:0 2px 8px rgba(0,0,0,.09); }
+
+    /* ── Forms ── */
+    .form-group { margin-bottom:1rem; }
+    label { display:block; font-size:.84rem; font-weight:600; color:var(--texto); margin-bottom:5px; }
+    input, select, textarea {
+      width:100%; padding:10px 13px; border:1.5px solid var(--borde);
+      border-radius:9px; font-size:.92rem; color:var(--texto);
+      background:#fff; transition:.2s; outline:none;
+    }
+    input:focus, select:focus, textarea:focus { border-color:var(--azul); box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+    textarea { resize:vertical; min-height:60px; }
+
+    /* ── Buttons ── */
+    .btn { width:100%; padding:12px; border:none; border-radius:10px; font-size:.95rem; font-weight:600; cursor:pointer; transition:.2s; }
+    .btn-primary { background:linear-gradient(135deg,var(--azul),var(--purpura)); color:#fff; }
+    .btn-primary:hover { opacity:.9; transform:translateY(-1px); box-shadow:0 6px 20px rgba(37,99,235,.3); }
+    .btn-primary:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+
+    /* ── Dashboard ── */
+    .dash { display:none; }
+    .container { max-width:1180px; margin:0 auto; padding:2rem 1.5rem; }
+
+    /* ── Stats cards ── */
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.2rem; margin-bottom:2rem; }
+    .stat-card { background:#fff; border-radius:var(--radio); padding:1.4rem; box-shadow:var(--sombra); border-left:4px solid transparent; transition:.2s; }
+    .stat-card:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(0,0,0,.11); }
+    .stat-card.azul   { border-color:var(--azul); }
+    .stat-card.verde  { border-color:var(--verde); }
+    .stat-card.purpura{ border-color:var(--purpura); }
+    .stat-card.naranja{ border-color:var(--naranja); }
+    .stat-icon { width:44px; height:44px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; margin-bottom:.85rem; }
+    .ic-azul    { background:var(--azul-light);   }
+    .ic-verde   { background:var(--verde-light);  }
+    .ic-purpura { background:var(--purpura-light);}
+    .ic-naranja { background:var(--naranja-light);}
+    .stat-label { font-size:.8rem; font-weight:600; color:var(--texto-sub); text-transform:uppercase; letter-spacing:.5px; }
+    .stat-valor { font-size:1.75rem; font-weight:800; margin-top:3px; }
+
+    /* ── Main grid ── */
+    .main-grid { display:grid; grid-template-columns:1fr 380px; gap:1.5rem; }
+    @media(max-width:880px){ .main-grid{ grid-template-columns:1fr; } }
+
+    /* ── Panel ── */
+    .panel { background:#fff; border-radius:var(--radio); box-shadow:var(--sombra); overflow:hidden; }
+    .panel-header { padding:1.2rem 1.5rem; border-bottom:1px solid var(--borde); display:flex; align-items:center; justify-content:space-between; }
+    .panel-title { font-size:1rem; font-weight:700; display:flex; align-items:center; gap:8px; }
+    .panel-body { padding:1.5rem; }
+
+    /* ── Tipo buttons ── */
+    .tipos-grid { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; margin-bottom:1.2rem; }
+    .tipo-btn { padding:12px 8px; border:2px solid var(--borde); border-radius:10px; cursor:pointer; text-align:center; transition:.2s; background:#fff; }
+    .tipo-btn:hover { border-color:var(--azul); background:var(--azul-light); }
+    .tipo-btn.selected { border-color:var(--azul); background:var(--azul-light); }
+    .tipo-btn .tipo-icon { font-size:1.4rem; display:block; margin-bottom:4px; }
+    .tipo-btn .tipo-name { font-size:.8rem; font-weight:700; color:var(--texto); }
+    .tipo-btn .tipo-com  { font-size:.72rem; color:var(--texto-sub); }
+
+    /* ── Preview comisión ── */
+    .preview-box { background:linear-gradient(135deg,#EFF6FF,#F5F3FF); border-radius:10px; padding:1rem 1.2rem; margin:1rem 0; border:1px solid var(--azul-light); display:none; }
+    .preview-row { display:flex; justify-content:space-between; font-size:.87rem; padding:3px 0; }
+    .preview-row.total { font-weight:700; border-top:1px solid var(--borde); margin-top:6px; padding-top:8px; color:var(--azul-dark); }
+
+    /* ── Alert ── */
+    .alert { padding:12px 15px; border-radius:9px; font-size:.88rem; margin-bottom:1rem; display:none; font-weight:500; }
+    .alert-error   { background:var(--rojo-light);   color:var(--rojo);   border:1px solid #FCA5A5; }
+    .alert-success { background:var(--verde-light);  color:var(--verde);  border:1px solid #6EE7B7; }
+
+    /* ── Tabla de transacciones ── */
+    .tx-list { display:flex; flex-direction:column; gap:.7rem; }
+    .tx-item { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:10px; background:var(--gris-bg); transition:.2s; }
+    .tx-item:hover { background:#E8F0FE; }
+    .tx-badge { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+    .tx-info { flex:1; min-width:0; }
+    .tx-tipo { font-size:.85rem; font-weight:700; }
+    .tx-fecha { font-size:.75rem; color:var(--texto-sub); }
+    .tx-monto { text-align:right; }
+    .tx-monto-val { font-size:.92rem; font-weight:700; }
+    .tx-com { font-size:.72rem; color:var(--texto-sub); }
+    .tx-positivo { color:var(--verde); }
+    .tx-negativo { color:var(--rojo);  }
+
+    .badge-tipo { display:inline-block; padding:2px 8px; border-radius:12px; font-size:.72rem; font-weight:700; }
+    .bt-TRANSFERENCIA { background:#DBEAFE; color:#1E40AF; }
+    .bt-PAGO          { background:#EDE9FE; color:#5B21B6; }
+    .bt-DEPOSITO      { background:#D1FAE5; color:#065F46; }
+    .bt-RETIRO        { background:#FEE2E2; color:#991B1B; }
+
+    /* ── Resumen ── */
+    .res-item { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--borde); }
+    .res-item:last-child { border:none; }
+    .res-left { display:flex; align-items:center; gap:10px; }
+    .res-icon { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:1rem; }
+    .res-label { font-size:.85rem; font-weight:600; }
+    .res-count { font-size:.75rem; color:var(--texto-sub); }
+    .res-total { text-align:right; }
+    .res-monto { font-size:.9rem; font-weight:700; }
+    .res-com { font-size:.72rem; color:var(--texto-sub); }
+
+    /* ── Empty state ── */
+    .empty { text-align:center; padding:2.5rem 1rem; color:var(--texto-sub); }
+    .empty-icon { font-size:2.5rem; margin-bottom:.5rem; }
+
+    /* ── Loader ── */
+    .spinner { display:inline-block; width:18px; height:18px; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:spin .6s linear infinite; vertical-align:middle; margin-right:6px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* ── Scrollbar ── */
+    .tx-scroll { max-height:420px; overflow-y:auto; }
+    .tx-scroll::-webkit-scrollbar { width:5px; }
+    .tx-scroll::-webkit-scrollbar-thumb { background:var(--borde); border-radius:10px; }
+
+    /* ── Toast ── */
+    #toast { position:fixed; bottom:2rem; right:2rem; background:#1E293B; color:#fff; padding:12px 20px; border-radius:11px; font-size:.88rem; font-weight:500; opacity:0; transform:translateY(10px); transition:.3s; z-index:999; pointer-events:none; max-width:320px; }
+    #toast.show { opacity:1; transform:translateY(0); }
+    #toast.ok   { background:var(--verde); }
+    #toast.err  { background:var(--rojo); }
+
+    /* ── Seguridad badge ── */
+    .sec-badge { display:inline-flex; align-items:center; gap:5px; background:var(--verde-light); color:var(--verde); border-radius:6px; padding:3px 9px; font-size:.75rem; font-weight:600; }
+  </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ═══════════════════════════════════════════════════════════════ -->
+<nav class="navbar">
+  <div class="nav-brand"><span>🏦</span> FinSecure</div>
+  <div class="nav-right" id="navRight" style="display:none">
+    <span class="badge-user" id="badgeUser">👤 Usuario</span>
+    <span class="sec-badge">🔒 Sesión segura</span>
+    <button class="btn-nav" onclick="cerrarSesion()">Cerrar sesión</button>
+  </div>
+</nav>
+
+<!-- ══ AUTH ════════════════════════════════════════════════════════════════ -->
+<div class="auth-wrap" id="authView">
+  <div class="auth-card">
+    <div class="auth-logo">🏦</div>
+    <h2 class="auth-title">FinSecure</h2>
+    <p class="auth-sub">Sistema seguro de transacciones financieras</p>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('login')">Iniciar sesión</div>
+      <div class="tab"        onclick="switchTab('registro')">Registrarse</div>
+    </div>
+
+    <div id="alertAuth" class="alert"></div>
+
+    <!-- Login -->
+    <div id="formLogin">
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="loginEmail" placeholder="correo@ejemplo.com"/>
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="loginPass" placeholder="Mínimo 6 caracteres" onkeydown="if(event.key==='Enter')hacerLogin()"/>
+      </div>
+      <button class="btn btn-primary" onclick="hacerLogin()" id="btnLogin">Iniciar sesión</button>
+    </div>
+
+    <!-- Registro -->
+    <div id="formRegistro" style="display:none">
+      <div class="form-group">
+        <label>Nombre completo</label>
+        <input type="text" id="regNombre" placeholder="Tu nombre"/>
+      </div>
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="regEmail" placeholder="correo@ejemplo.com"/>
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="regPass" placeholder="Mínimo 6 caracteres"/>
+      </div>
+      <div class="form-group">
+        <label>Saldo inicial ($)</label>
+        <input type="number" id="regSaldo" value="1000" min="0" step="0.01"/>
+      </div>
+      <button class="btn btn-primary" onclick="hacerRegistro()" id="btnReg">Crear cuenta</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══════════════════════════════════════════════════════════ -->
+<div class="dash" id="dashView">
+  <div class="container">
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card azul">
+        <div class="stat-icon ic-azul">💰</div>
+        <div class="stat-label">Saldo actual</div>
+        <div class="stat-valor" id="statSaldo">$0.00</div>
+      </div>
+      <div class="stat-card verde">
+        <div class="stat-icon ic-verde">✅</div>
+        <div class="stat-label">Total transacciones</div>
+        <div class="stat-valor" id="statTotal">0</div>
+      </div>
+      <div class="stat-card purpura">
+        <div class="stat-icon ic-purpura">📊</div>
+        <div class="stat-label">Comisiones pagadas</div>
+        <div class="stat-valor" id="statComisiones">$0.00</div>
+      </div>
+      <div class="stat-card naranja">
+        <div class="stat-icon ic-naranja">🔒</div>
+        <div class="stat-label">Integridad</div>
+        <div class="stat-valor" style="font-size:1rem;color:var(--verde)">Hash HMAC ✔</div>
+      </div>
+    </div>
+
+    <!-- Main grid -->
+    <div class="main-grid">
+
+      <!-- Columna izquierda: nueva transacción + historial -->
+      <div style="display:flex;flex-direction:column;gap:1.5rem">
+
+        <!-- Nueva transacción -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">➕ Nueva Transacción</span>
+            <span class="sec-badge">🔐 Cifrado activo</span>
+          </div>
+          <div class="panel-body">
+            <div id="alertTx" class="alert"></div>
+
+            <label style="margin-bottom:8px;display:block">Tipo de transacción</label>
+            <div class="tipos-grid" id="tiposGrid">
+              <div class="tipo-btn selected" onclick="selTipo('DEPOSITO',this)">
+                <span class="tipo-icon">💵</span>
+                <span class="tipo-name">Depósito</span>
+                <span class="tipo-com">Comisión: 0.5%</span>
+              </div>
+              <div class="tipo-btn" onclick="selTipo('TRANSFERENCIA',this)">
+                <span class="tipo-icon">↔️</span>
+                <span class="tipo-name">Transferencia</span>
+                <span class="tipo-com">Comisión: 1.5%</span>
+              </div>
+              <div class="tipo-btn" onclick="selTipo('PAGO',this)">
+                <span class="tipo-icon">💳</span>
+                <span class="tipo-name">Pago</span>
+                <span class="tipo-com">Comisión: 1.0%</span>
+              </div>
+              <div class="tipo-btn" onclick="selTipo('RETIRO',this)">
+                <span class="tipo-icon">🏧</span>
+                <span class="tipo-name">Retiro</span>
+                <span class="tipo-com">Comisión: 2.0%</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Monto ($)</label>
+              <input type="number" id="txMonto" placeholder="0.00" min="0.01" step="0.01" oninput="calcPreview()"/>
+            </div>
+
+            <div class="preview-box" id="previewBox">
+              <div class="preview-row"><span>Monto</span><span id="pvMonto">$0.00</span></div>
+              <div class="preview-row"><span>Comisión</span><span id="pvComision">$0.00</span></div>
+              <div class="preview-row total"><span>Total a débitar</span><span id="pvTotal">$0.00</span></div>
+            </div>
+
+            <div class="form-group">
+              <label>Descripción (opcional)</label>
+              <textarea id="txDesc" placeholder="Ej: Pago servicio de internet..."></textarea>
+            </div>
+
+            <button class="btn btn-primary" onclick="enviarTransaccion()" id="btnTx">
+              Realizar transacción
+            </button>
+          </div>
+        </div>
+
+        <!-- Historial -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">📋 Historial</span>
+            <select id="filtroTipo" onchange="cargarHistorial()" style="width:auto;padding:5px 10px;font-size:.82rem">
+              <option value="">Todos</option>
+              <option value="DEPOSITO">Depósito</option>
+              <option value="TRANSFERENCIA">Transferencia</option>
+              <option value="PAGO">Pago</option>
+              <option value="RETIRO">Retiro</option>
+            </select>
+          </div>
+          <div class="panel-body">
+            <div class="tx-scroll">
+              <div class="tx-list" id="txList">
+                <div class="empty"><div class="empty-icon">📭</div>Sin transacciones</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna derecha: resumen -->
+      <div style="display:flex;flex-direction:column;gap:1.5rem">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">📊 Resumen por tipo</span>
+            <button class="btn-nav" style="background:var(--azul);color:#fff;border:none;padding:5px 12px;border-radius:7px;cursor:pointer;font-size:.8rem" onclick="cargarResumen()">↻ Actualizar</button>
+          </div>
+          <div class="panel-body" id="resumenPanel">
+            <div class="empty"><div class="empty-icon">📈</div>Sin datos aún</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">🕐 Recientes</span></div>
+          <div class="panel-body" id="recientesPanel">
+            <div class="empty"><div class="empty-icon">🕐</div>Sin actividad</div>
+          </div>
+        </div>
+
+        <!-- Seguridad info -->
+        <div class="panel" style="background:linear-gradient(135deg,#EFF6FF,#F5F3FF)">
+          <div class="panel-body" style="padding:1.2rem">
+            <div style="font-weight:700;margin-bottom:.8rem;color:var(--azul-dark)">🔒 Mecanismos de seguridad activos</div>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--texto-sub)">
+              <div>✅ Contraseñas cifradas con bcrypt (rounds=12)</div>
+              <div>✅ Tokens JWT con expiración 8h</div>
+              <div>✅ Hash HMAC-SHA256 por transacción</div>
+              <div>✅ Concurrencia optimista (version_doc)</div>
+              <div>✅ Logs de auditoría en MongoDB</div>
+              <div>✅ Rate limiting: 300 req/hora</div>
+              <div>✅ Cifrado AES-256-CBC datos sensibles</div>
+              <div>✅ Write-concern majority en Atlas</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // ── Config ────────────────────────────────────────────────────────────────
+  const API = '';  // mismo origen
+  let TOKEN      = localStorage.getItem('fs_token') || '';
+  let USUARIO    = JSON.parse(localStorage.getItem('fs_usuario') || 'null');
+  let TIPO_SEL   = 'DEPOSITO';
+
+  const COMISIONES = { DEPOSITO:.005, TRANSFERENCIA:.015, PAGO:.010, RETIRO:.020 };
+  const TIPO_ICONS = { DEPOSITO:'💵', TRANSFERENCIA:'↔️', PAGO:'💳', RETIRO:'🏧' };
+
+  // ── Toast ─────────────────────────────────────────────────────────────────
+  function toast(msg, tipo='ok') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = `show ${tipo}`;
+    setTimeout(() => t.className = '', 3000);
+  }
+
+  // ── Auth tabs ─────────────────────────────────────────────────────────────
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===(tab==='login'?0:1)));
+    document.getElementById('formLogin').style.display   = tab==='login'   ? '' : 'none';
+    document.getElementById('formRegistro').style.display= tab==='registro'? '' : 'none';
+    document.getElementById('alertAuth').style.display   = 'none';
+  }
+
+  function mostrarAlert(id, msg, tipo) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = `alert alert-${tipo}`;
+    el.style.display = 'block';
+  }
+
+  // ── Login ─────────────────────────────────────────────────────────────────
+  async function hacerLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass  = document.getElementById('loginPass').value;
+    if (!email || !pass) return mostrarAlert('alertAuth','Completa todos los campos.','error');
+
+    const btn = document.getElementById('btnLogin');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Verificando...';
+
+    try {
+      const r = await fetch(`${API}/api/auth/login`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({email, password:pass})
+      });
+      const d = await r.json();
+      if (!d.ok) { mostrarAlert('alertAuth', d.mensaje, 'error'); return; }
+      guardarSesion(d.token, d.usuario);
+      mostrarDash();
+    } catch { mostrarAlert('alertAuth','Error de conexión con el servidor.','error'); }
+    finally { btn.disabled=false; btn.innerHTML='Iniciar sesión'; }
+  }
+
+  // ── Registro ──────────────────────────────────────────────────────────────
+  async function hacerRegistro() {
+    const nombre = document.getElementById('regNombre').value.trim();
+    const email  = document.getElementById('regEmail').value.trim();
+    const pass   = document.getElementById('regPass').value;
+    const saldo  = parseFloat(document.getElementById('regSaldo').value)||1000;
+
+    if (!nombre||!email||!pass) return mostrarAlert('alertAuth','Completa todos los campos.','error');
+    if (pass.length<6) return mostrarAlert('alertAuth','Contraseña mínimo 6 caracteres.','error');
+
+    const btn = document.getElementById('btnReg');
+    btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Creando cuenta...';
+
+    try {
+      const r = await fetch(`${API}/api/auth/registro`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({nombre, email, password:pass, saldo_inicial:saldo})
+      });
+      const d = await r.json();
+      if (!d.ok) { mostrarAlert('alertAuth', d.mensaje, 'error'); return; }
+      guardarSesion(d.token, d.usuario);
+      mostrarDash();
+      toast('¡Bienvenido, '+d.usuario.nombre+'! 🎉');
+    } catch { mostrarAlert('alertAuth','Error de conexión.','error'); }
+    finally { btn.disabled=false; btn.innerHTML='Crear cuenta'; }
+  }
+
+  function guardarSesion(token, usuario) {
+    TOKEN   = token;   localStorage.setItem('fs_token', token);
+    USUARIO = usuario; localStorage.setItem('fs_usuario', JSON.stringify(usuario));
+  }
+
+  // ── Dashboard ─────────────────────────────────────────────────────────────
+  function mostrarDash() {
+    document.getElementById('authView').style.display = 'none';
+    document.getElementById('dashView').style.display = 'block';
+    document.getElementById('navRight').style.display = 'flex';
+    document.getElementById('badgeUser').textContent  = '👤 '+USUARIO.nombre;
+    actualizarSaldo(USUARIO.saldo);
+    cargarHistorial();
+    cargarResumen();
+  }
+
+  function actualizarSaldo(s) {
+    USUARIO.saldo = s;
+    localStorage.setItem('fs_usuario', JSON.stringify(USUARIO));
+    document.getElementById('statSaldo').textContent = '$'+Number(s).toFixed(2);
+  }
+
+  function cerrarSesion() {
+    localStorage.removeItem('fs_token'); localStorage.removeItem('fs_usuario');
+    location.reload();
+  }
+
+  // ── Tipo selector ─────────────────────────────────────────────────────────
+  function selTipo(tipo, el) {
+    TIPO_SEL = tipo;
+    document.querySelectorAll('.tipo-btn').forEach(b=>b.classList.remove('selected'));
+    el.classList.add('selected');
+    calcPreview();
+  }
+
+  function calcPreview() {
+    const monto = parseFloat(document.getElementById('txMonto').value)||0;
+    const box   = document.getElementById('previewBox');
+    if (monto<=0) { box.style.display='none'; return; }
+    const com   = monto * COMISIONES[TIPO_SEL];
+    const total = TIPO_SEL==='DEPOSITO' ? monto : monto+com;
+    document.getElementById('pvMonto').textContent    = '$'+monto.toFixed(2);
+    document.getElementById('pvComision').textContent = '$'+com.toFixed(2);
+    document.getElementById('pvTotal').textContent    = '$'+total.toFixed(2);
+    box.style.display = 'block';
+  }
+
+  // ── Crear transacción ─────────────────────────────────────────────────────
+  async function enviarTransaccion() {
+    const monto = parseFloat(document.getElementById('txMonto').value);
+    const desc  = document.getElementById('txDesc').value;
+    document.getElementById('alertTx').style.display='none';
+
+    if (!monto||monto<=0) return mostrarAlert('alertTx','Ingresa un monto válido.','error');
+
+    const btn = document.getElementById('btnTx');
+    btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Procesando...';
+
+    try {
+      const r = await fetch(`${API}/api/transacciones`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},
+        body: JSON.stringify({tipo:TIPO_SEL, monto, descripcion:desc})
+      });
+      const d = await r.json();
+      if (!d.ok) { mostrarAlert('alertTx', d.mensaje, 'error'); return; }
+
+      actualizarSaldo(d.saldo_actual);
+      document.getElementById('txMonto').value='';
+      document.getElementById('txDesc').value='';
+      document.getElementById('previewBox').style.display='none';
+      toast('✅ Transacción exitosa: $'+d.transaccion.monto.toFixed(2));
+      mostrarAlert('alertTx',`Transacción realizada. Nuevo saldo: $${d.saldo_actual.toFixed(2)}`,'success');
+      cargarHistorial();
+      cargarResumen();
+    } catch { mostrarAlert('alertTx','Error de conexión.','error'); }
+    finally { btn.disabled=false; btn.innerHTML='Realizar transacción'; }
+  }
+
+  // ── Historial ─────────────────────────────────────────────────────────────
+  async function cargarHistorial() {
+    const tipo = document.getElementById('filtroTipo').value;
+    const url  = `${API}/api/transacciones?limite=30${tipo?'&tipo='+tipo:''}`;
+    try {
+      const r = await fetch(url, {headers:{'Authorization':'Bearer '+TOKEN}});
+      const d = await r.json();
+      if (!d.ok) return;
+
+      document.getElementById('statTotal').textContent = d.total;
+
+      const list = document.getElementById('txList');
+      if (!d.transacciones.length) {
+        list.innerHTML='<div class="empty"><div class="empty-icon">📭</div>Sin transacciones</div>'; return;
+      }
+      list.innerHTML = d.transacciones.map(tx=>`
+        <div class="tx-item">
+          <div class="tx-badge" style="background:${badgeBg(tx.tipo)}">${TIPO_ICONS[tx.tipo]||'💲'}</div>
+          <div class="tx-info">
+            <div class="tx-tipo">
+              <span class="badge-tipo bt-${tx.tipo}">${tx.tipo_label}</span>
+            </div>
+            <div class="tx-fecha">${fmtFecha(tx.timestamp)} ${tx.descripcion?'· '+tx.descripcion.substring(0,30):''}</div>
+          </div>
+          <div class="tx-monto">
+            <div class="tx-monto-val ${tx.tipo==='DEPOSITO'?'tx-positivo':'tx-negativo'}">
+              ${tx.tipo==='DEPOSITO'?'+':'-'}$${tx.monto.toFixed(2)}
+            </div>
+            <div class="tx-com">Com: $${tx.comision.toFixed(2)}</div>
+          </div>
+        </div>`).join('');
+    } catch(e){ console.error(e); }
+  }
+
+  // ── Resumen ───────────────────────────────────────────────────────────────
+  async function cargarResumen() {
+    try {
+      const r = await fetch(`${API}/api/transacciones/resumen`, {headers:{'Authorization':'Bearer '+TOKEN}});
+      const d = await r.json();
+      if (!d.ok) return;
+
+      const res = d.resumen;
+      actualizarSaldo(res.usuario.saldo_actual);
+
+      // Calcular total comisiones
+      const totalCom = res.por_tipo.reduce((a,t)=>a+t.total_comision,0);
+      document.getElementById('statComisiones').textContent = '$'+totalCom.toFixed(2);
+
+      // Panel resumen por tipo
+      const rp = document.getElementById('resumenPanel');
+      if (!res.por_tipo.length) {
+        rp.innerHTML='<div class="empty"><div class="empty-icon">📈</div>Sin datos aún</div>'; 
+      } else {
+        rp.innerHTML = res.por_tipo.map(t=>`
+          <div class="res-item">
+            <div class="res-left">
+              <div class="res-icon" style="background:${badgeBg(t.tipo)}">${TIPO_ICONS[t.tipo]||'💲'}</div>
+              <div>
+                <div class="res-label">${t.tipo_label}</div>
+                <div class="res-count">${t.cantidad} operación${t.cantidad!==1?'es':''}</div>
+              </div>
+            </div>
+            <div class="res-total">
+              <div class="res-monto">$${t.total_monto.toFixed(2)}</div>
+              <div class="res-com">Com: $${t.total_comision.toFixed(2)}</div>
+            </div>
+          </div>`).join('');
+      }
+
+      // Panel recientes
+      const rcp = document.getElementById('recientesPanel');
+      if (!res.recientes.length) {
+        rcp.innerHTML='<div class="empty"><div class="empty-icon">🕐</div>Sin actividad</div>';
+      } else {
+        rcp.innerHTML = res.recientes.map(tx=>`
+          <div class="tx-item" style="margin-bottom:6px">
+            <div class="tx-badge" style="background:${badgeBg(tx.tipo)};width:34px;height:34px;font-size:1rem">${TIPO_ICONS[tx.tipo]}</div>
+            <div class="tx-info">
+              <div style="font-size:.82rem;font-weight:600">${tx.tipo_label}</div>
+              <div style="font-size:.73rem;color:var(--texto-sub)">${fmtFecha(tx.timestamp)}</div>
+            </div>
+            <div style="font-size:.85rem;font-weight:700;color:${tx.tipo==='DEPOSITO'?'var(--verde)':'var(--rojo)'}">
+              ${tx.tipo==='DEPOSITO'?'+':'-'}$${tx.monto.toFixed(2)}
+            </div>
+          </div>`).join('');
+      }
+    } catch(e){ console.error(e); }
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  function badgeBg(tipo) {
+    return {DEPOSITO:'#D1FAE5',TRANSFERENCIA:'#DBEAFE',PAGO:'#EDE9FE',RETIRO:'#FEE2E2'}[tipo]||'#F1F5F9';
+  }
+  function fmtFecha(ts) {
+    const d = new Date(ts);
+    return isNaN(d)?ts:d.toLocaleString('es-CO',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  if (TOKEN && USUARIO) mostrarDash();
+</script>
+</body>
+</html>
